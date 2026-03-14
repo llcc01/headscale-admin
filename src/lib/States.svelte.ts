@@ -213,7 +213,10 @@ export class HeadscaleAdmin {
             preAuthKeys = await getPreAuthKeys()
         }
         if(!arraysEqual(this.preAuthKeys.value, preAuthKeys)){
-            this.preAuthKeys.value = [...preAuthKeys]
+            this.preAuthKeys.value = preAuthKeys.map((pak) => 
+                ({...pak, key: this.preAuthKeys.value.find((pakOld) => 
+                    pakOld.id === pak.id)?.key || pak.key})
+            )
             return true
         }
         return false

@@ -34,7 +34,7 @@
 	let loading = $state(false);
 	let deleting = $state(false);
 	const options = $derived.by(() => {
-		const us = App.users.value.map(u => u.name)
+		const us = App.users.value.map(u => `${u.name}@`).toSorted()
 		us.sort()
 
 		const gs = acl.getGroupNames(true)

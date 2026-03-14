@@ -20,11 +20,6 @@
 	let { node }: NodeOwnerProps = $props()
 	
 	const drawerStore = getDrawerStore();
-	let transferUser = $state('');
-	let showTransfer = $state(false);
-	let transferring = $state(false);
-
-	const ToastStore = getToastStore();
 
 </script>
 
@@ -41,63 +36,5 @@
 		</a>
 		<!--/button-->
 		<OnlineUserIndicator user={node.user} />
-		<button
-			type="button"
-			class="btn-sm btn-icon-sm ml-0"
-			onclick={() => {
-				showTransfer = !showTransfer;
-			}}
-		>
-			<RawMdiSwapHorizontal />
-		</button>
 	</div>
-	{#if showTransfer}
-		<div class="flex flex-row items-center justify-end pt-5" transition:slide>
-			<span class="pr-3">New Owner:</span>
-			<label class="label">
-				<select class="select" bind:value={transferUser}>
-					{#each App.users.value.filter(u => !!u.name) as user}
-						<option value={user.id}>{user.name}{!user.displayName ? '' : ` (${user.displayName})`}</option>
-					{/each}
-				</select>
-			</label>
-			<button
-				type="submit"
-				class="btn-sm btn-icon-sm"
-				disabled={transferring || transferUser == ''}
-				onclick={async () => {
-					transferring = true;
-					try {
-						const oldUserName = node.user.name;
-						const n = await changeNodeOwner(node, transferUser);
-						App.updateValue(App.nodes, n);
-						showTransfer = false;
-						toastSuccess(
-							`Changed owner of ${node.givenName} from "${oldUserName}" to "${n.user.name}"`,
-							ToastStore,
-						);
-					} catch (error) {
-						if (error instanceof Error) {
-							toastError('', ToastStore, error);
-						} else {
-							debug(error);
-						}
-					} finally {
-						transferring = false;
-					}
-				}}
-			>
-				<RawMdiCheckCircleOutline />
-			</button>
-			<button
-				type="button"
-				class="btn-sm btn-icon-sm"
-				onclick={() => {
-					showTransfer = false;
-				}}
-			>
-				<RawMdiCloseCircleOutline />
-			</button>
-		</div>
-	{/if}
 </CardListEntry>

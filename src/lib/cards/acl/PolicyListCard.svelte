@@ -38,7 +38,7 @@
 	}: PolicyListCardProps = $props()
 
 	const userNames = $derived(App.users.value.map((u) => {
-		return u.email ? u.email : u.name;
+		return `${u.name}@`;
 	}).toSorted())
 	const userNamesOptions = $derived(toOptions(userNames))
 	const tagNames = $derived(acl.getTagNames(true))

@@ -26,7 +26,7 @@
 
 	const groupMembers = $derived(acl.getGroupMembers(groupName));
 	const userNames = $derived(App.users.value.map((u) => {
-		return u.email ? u.email : u.name;
+		return `${u.name}@`;
 	}).toSorted())
 
 	let group = $state(makeGroup());

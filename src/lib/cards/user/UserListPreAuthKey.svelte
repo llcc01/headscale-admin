@@ -31,25 +31,26 @@
 	})
 </script>
 
-<div class="flex flex-row items-start">
-	<div class="flex flex-col px-2 gap-2">
+<div class="flex flex-col items-start col-span-12">
+	<div class="flex flex-col px-2 gap-2 w-full">
 		<button
-			class="font-mono flex items-center border-2 border-dashed w-auto py-1.5 px-2 mr-3 border-slate-300 dark:border-slate-700"
+			class="font-mono flex items-center border-2 border-dashed w-auto py-1.5 px-2 mb-1.5 border-slate-300 dark:border-slate-700"
 			onclick={() => copyToClipboard(preAuthKey.key, toastStore)}
+			disabled={preAuthKey.key.endsWith('***')}
 		>
-			<span class="mr-2">
+			<span class="mr-2 {preAuthKey.key.endsWith('***') && 'opacity-50'}">
 				<RawMdiClipboard />
 			</span>
-			{preAuthKey.key.substring(0, 8)}
+			<span class="truncate">{preAuthKey.key}</span>
 		</button>
-		<span class="mr-2 {isExpired(preAuthKey) && 'hidden'}">
+		<span class="mr-1 {isExpired(preAuthKey) && 'hidden'}">
 			<Delete
 				func={async () => {
 					await expirePreAuthKey(preAuthKey);
-					const keys = await getPreAuthKeys([preAuthKey.user.id]);
-					keys.forEach((pak) => {
-						App.updateValue(App.preAuthKeys, pak)
-					});
+					const keys = await getPreAuthKeys();
+					App.preAuthKeys.value = keys.map((pak) => 
+						({...pak, key: App.preAuthKeys.value.find((pakOld) =>
+							pakOld.id === pak.id)?.key || pak.key}))
 				}}
 			/>
 		</span>
